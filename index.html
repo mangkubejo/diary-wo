@@ -1,0 +1,606 @@
+cat > /home/claude/index.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PPL Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060609;--c1:#0d0d14;--c2:#14141e;--c3:#1c1c28;--c4:#242432;
+  --bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.14);
+  --tx:#eeedf6;--mu:#8686a2;--fa:#3e3e54;
+  --push:#e8440a;--pull:#0a78e8;--legs:#00c85a;--iso:#8833e8;--gold:#f0a400;--ok:#00b878;
+  --push-a:rgba(232,68,10,.1);--pull-a:rgba(10,120,232,.1);--legs-a:rgba(0,200,90,.1);
+}
+[data-theme=light]{
+  --bg:#f0f0f6;--c1:#fff;--c2:#f6f6fc;--c3:#eaeaf2;--c4:#e0e0ea;
+  --bd:rgba(0,0,0,.08);--bd2:rgba(0,0,0,.15);--tx:#18182a;--mu:#666680;--fa:#aaaabc;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:'Sora',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;padding-bottom:72px}
+
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:.5px solid var(--bd);padding:10px 18px;display:flex;align-items:center;gap:10px}
+.hdr-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;flex:1}
+.hdr-title em{font-style:normal;color:var(--push)}
+.streak{background:var(--c2);border:.5px solid var(--bd2);border-radius:99px;padding:4px 10px;font-size:11px;font-weight:600;color:var(--gold);white-space:nowrap}
+.theme-btn{width:34px;height:34px;border-radius:9px;border:.5px solid var(--bd);background:var(--c2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.theme-btn:hover{background:var(--c3)}
+
+/* WEEKLY */
+.week-wrap{background:var(--bg);border-bottom:.5px solid var(--bd);padding:12px 18px}
+.week-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.week-lbl{font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fa)}
+.week-stat{font-size:11px;color:var(--mu)}
+.week-stat span{color:var(--gold);font-weight:600}
+.week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:3px}
+.wd-name{font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.wd-dot{width:100%;aspect-ratio:1;border-radius:9px;border:.5px solid var(--bd);background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:600;color:var(--mu);transition:all .3s;max-width:36px}
+.wd-dot.push{background:var(--push-a);border-color:rgba(232,68,10,.3);color:var(--push)}
+.wd-dot.pull{background:var(--pull-a);border-color:rgba(10,120,232,.3);color:var(--pull)}
+.wd-dot.legs{background:var(--legs-a);border-color:rgba(0,200,90,.3);color:var(--legs)}
+.wd-dot.rest{background:var(--c3);color:var(--fa)}
+.wd-dot.today{box-shadow:0 0 0 2px var(--tx)}
+.week-bar{margin-top:9px;height:3px;background:var(--c3);border-radius:99px;overflow:hidden}
+.week-fill{height:100%;background:linear-gradient(90deg,var(--push),var(--pull));border-radius:99px;transition:width .5s ease}
+
+/* TABS */
+.tabs{display:flex;background:var(--bg);border-bottom:.5px solid var(--bd);overflow-x:auto;scrollbar-width:none;padding:0 18px;gap:0}
+.tabs::-webkit-scrollbar{display:none}
+.t-btn{flex-shrink:0;padding:11px 14px 10px;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:'Sora',sans-serif;font-size:13px;font-weight:500;color:var(--mu);transition:all .2s;white-space:nowrap}
+.t-btn.active{color:var(--tx);border-bottom-color:currentColor}
+.t-btn[data-d=push].active{color:var(--push)}
+.t-btn[data-d=pull].active{color:var(--pull)}
+.t-btn[data-d=legs].active{color:var(--legs)}
+
+/* PANELS */
+.panel{display:none;padding:14px 18px 20px;max-width:640px;margin:0 auto}
+.panel.on{display:block;animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.panel-hd{margin-bottom:12px}
+.panel-t{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.panel-t.push{color:var(--push)}.panel-t.pull{color:var(--pull)}.panel-t.legs{color:var(--legs)}
+.panel-s{font-size:12px;color:var(--mu);margin-top:3px}
+.done-btn{width:100%;padding:12px;background:var(--c2);border:.5px solid var(--bd2);border-radius:11px;color:var(--tx);font-family:'Sora',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;margin-bottom:14px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.done-btn:hover{background:var(--c3)}
+.done-btn.done{background:rgba(0,184,120,.12);border-color:rgba(0,184,120,.35);color:var(--ok)}
+.sec-l{font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--fa);margin:14px 0 7px}
+
+/* EXERCISE CARD */
+.ec{background:var(--c1);border:.5px solid var(--bd);border-radius:13px;margin-bottom:7px;overflow:hidden;transition:border-color .2s}
+.ec.exp{border-color:var(--bd2)}
+.ec-hd{display:grid;grid-template-columns:96px 1fr auto;cursor:pointer;user-select:none;min-height:86px}
+.ec-fig{background:var(--c2);border-right:.5px solid var(--bd);display:flex;align-items:center;justify-content:center;padding:7px}
+.ec-fig svg{width:84px;height:72px}
+.ec-info{padding:11px 12px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.ec-nr{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ec-name{font-size:13px;font-weight:600;line-height:1.2}
+.iso-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px;background:rgba(136,51,232,.14);color:var(--iso);letter-spacing:.05em}
+.ec-mu{font-size:10.5px;color:var(--mu)}
+.ec-bot{display:flex;align-items:center;gap:7px;margin-top:2px}
+.ec-sr{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:.03em}
+.ec-sr.push{color:var(--push)}.ec-sr.pull{color:var(--pull)}.ec-sr.legs{color:var(--legs)}
+.ec-rs{font-size:10px;color:var(--fa)}
+.ec-right{padding:10px 12px 10px 4px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px}
+.sets-done{font-size:10.5px;font-weight:600;color:var(--ok)}
+.chevron{font-size:12px;color:var(--mu);transition:transform .2s;display:inline-block}
+.ec.exp .chevron{transform:rotate(180deg)}
+
+/* BODY */
+.ec-body{display:none;border-top:.5px solid var(--bd)}
+.ec.exp .ec-body{display:block;animation:fadein .2s ease}
+
+.po-row{padding:10px 12px 0;display:flex;gap:5px;flex-wrap:wrap}
+.po-chip{font-size:10px;font-weight:500;padding:3px 8px;border-radius:99px;border:.5px solid var(--bd2);color:var(--mu);background:var(--c2)}
+.po-chip.hl{background:rgba(240,164,0,.12);border-color:rgba(240,164,0,.3);color:var(--gold)}
+
+.ex-links{display:flex;align-items:center;gap:7px;padding:9px 12px}
+.yt-btn{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:500;color:#ff4444;text-decoration:none;background:rgba(255,68,68,.1);border:.5px solid rgba(255,68,68,.25);border-radius:99px;padding:4px 9px;transition:background .2s}
+.yt-btn:hover{background:rgba(255,68,68,.2)}
+.form-tip{font-size:10.5px;color:var(--mu);font-style:italic;flex:1;line-height:1.4}
+
+/* LOG */
+.log-wrap{padding:2px 12px 12px}
+.log-hdr{display:grid;grid-template-columns:26px 1fr 1fr 32px 1fr;gap:5px;padding:5px 0;border-bottom:.5px solid var(--bd);margin-bottom:3px}
+.log-col{font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--fa);text-align:center}
+.log-col:last-child{text-align:left}
+.log-row{display:grid;grid-template-columns:26px 1fr 1fr 32px 1fr;gap:5px;align-items:center;padding:3px 0}
+.set-n{font-size:11px;font-weight:600;color:var(--mu);text-align:center}
+.li{background:var(--c2);border:.5px solid var(--bd);border-radius:7px;padding:7px 6px;color:var(--tx);font-family:'Sora',sans-serif;font-size:13px;font-weight:500;width:100%;text-align:center;-webkit-appearance:none;transition:border-color .2s}
+.li:focus{outline:none;border-color:var(--bd2)}
+.li.note{font-size:11px;text-align:left;padding:7px 8px}
+.li::placeholder{color:var(--fa)}
+.set-ck{width:32px;height:32px;border-radius:8px;border:.5px solid var(--bd);background:var(--c2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s;color:var(--mu)}
+.set-ck.done{background:rgba(0,184,120,.15);border-color:rgba(0,184,120,.4);color:var(--ok)}
+
+.log-acts{display:flex;gap:7px;margin-top:9px}
+.la-btn{flex:1;padding:8px;background:var(--c2);border:.5px solid var(--bd);border-radius:9px;color:var(--mu);font-family:'Sora',sans-serif;font-size:11.5px;font-weight:500;cursor:pointer;transition:all .15s}
+.la-btn:hover{background:var(--c3);color:var(--tx)}
+
+.prev-box{background:var(--c2);border-radius:9px;padding:8px 11px;margin-top:7px;font-size:10.5px;color:var(--mu);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prev-lbl{font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fa)}
+.prev-val{font-weight:600;color:var(--gold)}
+.vol-line{text-align:right;font-size:10.5px;color:var(--mu);margin-top:5px}
+.vol-n{font-weight:600;color:var(--tx)}
+
+/* REST */
+.rest-c{text-align:center;padding:36px 0 18px}
+.rest-ico{font-size:50px;display:block;margin-bottom:12px;animation:fl 3s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.rest-t{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;text-transform:uppercase;color:var(--mu);margin-bottom:8px}
+.rest-d{font-size:13px;color:var(--fa);line-height:1.7;max-width:260px;margin:0 auto}
+.rest-list{background:var(--c1);border:.5px solid var(--bd);border-radius:12px;padding:14px;margin-top:14px}
+.rl-row{display:flex;gap:9px;padding:6px 0;font-size:12.5px;color:var(--mu);line-height:1.6;border-bottom:.5px solid var(--bd)}
+.rl-row:last-child{border-bottom:none}
+
+/* HISTORY */
+.hist-card{background:var(--c1);border:.5px solid var(--bd);border-radius:12px;padding:13px;margin-bottom:7px}
+.hist-date{font-size:10.5px;color:var(--fa);margin-bottom:6px}
+.hist-day{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;margin-bottom:5px}
+.hist-day.push{color:var(--push)}.hist-day.pull{color:var(--pull)}.hist-day.legs{color:var(--legs)}
+.hist-exs{font-size:11.5px;color:var(--mu);line-height:1.7}
+.empty-hist{text-align:center;padding:40px 20px;color:var(--fa);font-size:13px}
+
+/* TIMER TOAST */
+.timer-wrap{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--c3);border:.5px solid var(--bd2);border-radius:12px;padding:9px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;opacity:0;transition:all .3s;z-index:200;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.4);pointer-events:none}
+.timer-wrap.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.timer-t{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:var(--gold);min-width:44px;text-align:center}
+.timer-close{width:26px;height:26px;border-radius:6px;border:.5px solid var(--bd2);background:var(--c4);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--mu)}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--c1);border-top:.5px solid var(--bd);display:flex;height:68px;padding:0 6px;padding-bottom:env(safe-area-inset-bottom);z-index:100}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;border:none;cursor:pointer;color:var(--mu);font-family:'Sora',sans-serif;transition:color .2s;padding:6px 2px}
+.nb-ic{font-size:19px;line-height:1}
+.nb-lbl{font-size:9px;font-weight:500;letter-spacing:.04em}
+.nb.active{color:var(--tx)}
+.nb[data-n=push].active{color:var(--push)}
+.nb[data-n=pull].active{color:var(--pull)}
+.nb[data-n=legs].active{color:var(--legs)}
+
+/* CELEBRATE */
+.cel{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.cel.show{display:flex;animation:fadein .3s ease}
+.cel-ico{font-size:68px;animation:bnc .5s ease infinite alternate}
+@keyframes bnc{from{transform:scale(1)}to{transform:scale(1.12)}}
+.cel-t{font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:900;text-transform:uppercase;text-align:center;line-height:1}
+.cel-s{font-size:13px;color:var(--mu)}
+.cel-ok{padding:12px 32px;background:var(--push);border:none;border-radius:12px;color:#fff;font-family:'Sora',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-top:6px}
+
+/* SVG ANIMATIONS */
+@keyframes fig-ga{0%,28%{opacity:1}72%,100%{opacity:0}}
+@keyframes fig-gb{0%,28%{opacity:0}72%,100%{opacity:1}}
+.ga{animation:fig-ga 2.4s ease-in-out infinite alternate}
+.gb{animation:fig-gb 2.4s ease-in-out infinite alternate}
+@keyframes pup{0%{transform:translateY(0)}100%{transform:translateY(-19px)}}
+.pup{animation:pup 1.8s ease-in-out infinite alternate}
+@keyframes pup-s{0%{transform:translateY(0)}100%{transform:translateY(-10px)}}
+.pup-s{animation:pup-s 1.7s ease-in-out infinite alternate}
+@keyframes lrl{0%{transform:rotate(0deg)}100%{transform:rotate(-57deg)}}
+.lr-la{animation:lrl 2s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes lrr{0%{transform:rotate(0deg)}100%{transform:rotate(57deg)}}
+.lr-ra{animation:lrr 2s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes bca{0%{transform:rotate(0deg)}100%{transform:rotate(-92deg)}}
+.bc-fa{animation:bca 1.6s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes hca{0%{transform:rotate(0deg)}100%{transform:rotate(-92deg)}}
+.hc-fa{animation:hca 1.6s ease-in-out infinite alternate;transform-origin:0 0}
+
+@media(max-width:360px){
+  .ec-hd{grid-template-columns:78px 1fr auto}
+  .ec-fig svg{width:66px;height:58px}
+  .log-hdr,.log-row{grid-template-columns:22px 1fr 1fr 28px 1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-title">PPL <em>Journal</em></div>
+  <div id="streak" class="streak">🔥 0 hari</div>
+  <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme" id="themeBtn">🌙</button>
+</header>
+
+<div class="week-wrap">
+  <div class="week-top">
+    <span class="week-lbl" id="weekLabel">Minggu ini</span>
+    <span class="week-stat" id="weekStat"><span>0</span>/3 sesi</span>
+  </div>
+  <div class="week-days" id="weekDays"></div>
+  <div class="week-bar"><div class="week-fill" id="weekFill" style="width:0%"></div></div>
+</div>
+
+<div class="tabs">
+  <button class="t-btn active" data-d="push" onclick="switchDay('push')">💪 Push</button>
+  <button class="t-btn" data-d="pull" onclick="switchDay('pull')">🏋️ Pull</button>
+  <button class="t-btn" data-d="legs" onclick="switchDay('legs')">🦵 Legs</button>
+  <button class="t-btn" data-d="rest" onclick="switchDay('rest')">😴 Rest</button>
+  <button class="t-btn" data-d="hist" onclick="switchDay('hist')">📋 Riwayat</button>
+</div>
+
+<div id="panels"></div>
+
+<div class="timer-wrap" id="timerWrap">
+  <span style="font-size:13px;color:var(--mu)">Rest</span>
+  <span class="timer-t" id="timerDisp">1:30</span>
+  <button class="timer-close" onclick="stopTimer()">✕</button>
+</div>
+
+<div class="cel" id="cel">
+  <span class="cel-ico" id="celIco">🎉</span>
+  <div class="cel-t" id="celT">Push Done!</div>
+  <div class="cel-s" id="celS">Kerja bagus hari ini</div>
+  <button class="cel-ok" onclick="closeCel()">Lanjutkan →</button>
+</div>
+
+<nav class="bnav">
+  <button class="nb active" data-n="push" onclick="switchDay('push')"><span class="nb-ic">💪</span><span class="nb-lbl">Push</span></button>
+  <button class="nb" data-n="pull" onclick="switchDay('pull')"><span class="nb-ic">🏋️</span><span class="nb-lbl">Pull</span></button>
+  <button class="nb" data-n="legs" onclick="switchDay('legs')"><span class="nb-ic">🦵</span><span class="nb-lbl">Legs</span></button>
+  <button class="nb" data-n="rest" onclick="switchDay('rest')"><span class="nb-ic">😴</span><span class="nb-lbl">Rest</span></button>
+  <button class="nb" data-n="hist" onclick="switchDay('hist')"><span class="nb-ic">📋</span><span class="nb-lbl">Riwayat</span></button>
+</nav>
+
+<script>
+// ── SVG HELPERS ─────────────────────────────────────────────────
+const H=(cx,cy,r=9)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,0.9)"/>`;
+const L=(x1,y1,x2,y2,w=4)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,0.83)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const DB=(x,y,r=0)=>`<g transform="translate(${x},${y}) rotate(${r})"><rect x="-10" y="-2.5" width="20" height="5" rx="2" fill="rgba(255,255,255,0.85)"/><rect x="-15" y="-5" width="6" height="10" rx="1.5" fill="rgba(255,255,255,0.55)"/><rect x="9" y="-5" width="6" height="10" rx="1.5" fill="rgba(255,255,255,0.55)"/></g>`;
+const BN=(x=5,y=65,w=148)=>`<rect x="${x}" y="${y}" width="${w}" height="7" rx="3" fill="rgba(255,255,255,0.18)"/><rect x="${x+11}" y="${y+7}" width="5" height="18" rx="2" fill="rgba(255,255,255,0.1)"/><rect x="${x+w-16}" y="${y+7}" width="5" height="18" rx="2" fill="rgba(255,255,255,0.1)"/>`;
+const LGS=(cx=56,hy=73)=>`${L(cx,hy,cx-13,104,4.5)}${L(cx-13,104,cx-15,120,4.5)}${L(cx,hy,cx+13,104,4.5)}${L(cx+13,104,cx+15,120,4.5)}`;
+
+// SVG ILLUSTRATIONS
+const SV={
+'bench-press':`<svg viewBox="0 0 158 100" fill="none">${BN(5,65,146)}${L(122,58,36,58,7)}${H(138,51,9)}<g class="pup">${L(53,58,46,38,4)}${L(89,58,82,38,4)}${DB(38,33)}${DB(74,33)}</g></svg>`,
+'incline-press':`<svg viewBox="0 0 158 110" fill="none"><rect x="8" y="56" width="128" height="7" rx="3" transform="rotate(-17 8 56)" fill="rgba(255,255,255,0.18)"/><rect x="120" y="78" width="5" height="22" rx="2" fill="rgba(255,255,255,0.1)"/><rect x="20" y="63" width="5" height="22" rx="2" fill="rgba(255,255,255,0.1)"/>${L(110,50,36,72,7)}${H(124,43,9)}<g class="pup">${L(66,60,54,41,4)}${L(93,54,81,34,4)}${DB(46,35)}${DB(73,28)}</g></svg>`,
+'shoulder-press':`<svg viewBox="0 0 112 138" fill="none">${H(56,17)}${L(56,26,56,73,5.5)}${LGS()}${L(56,35,38,53,4)}${L(38,53,33,69,3.5)}${DB(27,73)}<g class="pup">${L(56,35,74,49,4)}${L(74,49,82,32,3.5)}${DB(86,26,10)}</g></svg>`,
+'lateral-raise':`<svg viewBox="0 0 158 140" fill="none">${H(79,17)}${L(79,26,79,73,5.5)}${LGS(79)}<g transform="translate(79,36)"><g class="lr-la">${L(0,0,-49,0,4)}${DB(-60,0)}</g></g><g transform="translate(79,36)"><g class="lr-ra">${L(0,0,49,0,4)}${DB(60,0)}</g></g></svg>`,
+'chest-fly':`<svg viewBox="0 0 186 100" fill="none">${BN(14,65,156)}${L(152,58,34,58,7)}${H(167,51,9)}<g class="ga">${L(67,58,22,78,4)}${DB(12,76)}${L(107,58,160,78,4)}${DB(170,76)}</g><g class="gb">${L(67,58,57,33,4)}${DB(52,25)}${L(107,58,116,33,4)}${DB(122,25)}</g></svg>`,
+'tricep-ext':`<svg viewBox="0 0 112 140" fill="none">${H(56,17)}${L(56,26,56,73,5.5)}${LGS()}<g class="ga">${L(56,35,49,24,4)}${L(49,24,56,13,3.5)}${DB(56,7)}${L(56,35,63,24,4)}${L(63,24,70,34,3.5)}${DB(74,36,-20)}</g><g class="gb">${L(56,35,49,24,4)}${L(49,24,46,12,3.5)}${DB(46,6)}${L(56,35,63,24,4)}${L(63,24,68,11,3.5)}${DB(70,5,-10)}</g></svg>`,
+'bent-row':`<svg viewBox="0 0 138 132" fill="none">${H(112,26,9)}${L(104,35,30,65,5.5)}${L(30,65,26,94,5)}${L(26,94,24,110,4.5)}${L(40,70,44,97,5)}${L(44,97,42,110,4.5)}<g class="pup">${L(58,53,49,34,4)}${L(86,61,77,42,4)}${DB(41,29)}${DB(69,37)}</g></svg>`,
+'single-row':`<svg viewBox="0 0 156 110" fill="none">${BN(5,69,74)}${H(114,20,9)}${L(106,28,48,54,5.5)}${L(48,54,44,76,5)}${L(40,56,46,76,5)}${L(48,54,38,60,4)}<g class="pup">${L(104,36,112,14,4)}${DB(114,8)}</g></svg>`,
+'rdl':`<svg viewBox="0 0 120 138" fill="none">${L(51,73,38,104,5)}${L(38,104,36,120,4.5)}${L(51,73,64,104,5)}${L(64,104,66,120,4.5)}<g class="ga">${H(51,17)}${L(51,26,51,73,5.5)}${L(51,35,33,53,4)}${DB(24,57)}${L(51,35,69,53,4)}${DB(78,57)}</g><g class="gb">${H(84,26,9)}${L(76,34,40,60,5.5)}${L(66,42,51,58,4)}${DB(42,62)}${L(66,42,83,52,4)}${DB(92,56)}</g></svg>`,
+'bicep-curl':`<svg viewBox="0 0 112 138" fill="none">${H(56,17)}${L(56,26,56,73,5.5)}${LGS()}${L(56,35,38,53,4)}${L(38,53,33,69,3.5)}${DB(26,73)}${L(56,35,74,50,4)}<g transform="translate(74,50)"><g class="bc-fa">${L(0,0,7,18,3.5)}${DB(10,22)}</g></g></svg>`,
+'hammer-curl':`<svg viewBox="0 0 112 138" fill="none">${H(56,17)}${L(56,26,56,73,5.5)}${LGS()}${L(56,35,38,53,4)}${L(38,53,33,69,3.5)}<g transform="translate(26,72) rotate(90)"><rect x="-10" y="-2.5" width="20" height="5" rx="2" fill="rgba(255,255,255,0.85)"/><rect x="-14" y="-5" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.55)"/><rect x="9" y="-5" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.55)"/></g>${L(56,35,74,50,4)}<g transform="translate(74,50)"><g class="hc-fa">${L(0,0,7,17,3.5)}<g transform="translate(9,20) rotate(68)"><rect x="-10" y="-2.5" width="20" height="5" rx="2" fill="rgba(255,255,255,0.85)"/><rect x="-14" y="-5" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.55)"/><rect x="9" y="-5" width="5" height="10" rx="1.5" fill="rgba(255,255,255,0.55)"/></g></g></g></svg>`,
+'rear-fly':`<svg viewBox="0 0 166 128" fill="none">${H(132,20,9)}${L(124,28,48,57,5.5)}${L(48,57,44,84,5)}${L(44,84,42,100,4.5)}${L(58,63,60,88,5)}${L(60,88,58,100,4.5)}<g class="ga">${L(82,46,62,62,4)}${DB(53,67)}${L(107,52,124,63,4)}${DB(134,67)}</g><g class="gb">${L(82,46,50,40,4)}${DB(40,37,17)}${L(107,52,140,43,4)}${DB(150,40,-17)}</g></svg>`,
+'goblet-squat':`<svg viewBox="0 0 112 138" fill="none"><g class="ga">${H(56,17)}${L(56,26,56,73,5.5)}${L(56,36,40,50,4)}${L(40,50,44,61,3.5)}${L(56,36,72,50,4)}${L(72,50,68,61,3.5)}${DB(56,59)}${LGS()}</g><g class="gb">${H(56,36)}${L(56,45,56,77,5.5)}${L(56,53,41,63,4)}${L(41,63,46,74,3.5)}${L(56,53,71,63,4)}${L(71,63,66,74,3.5)}${DB(56,72)}${L(56,77,35,99,5)}${L(35,99,31,117,4.5)}${L(56,77,77,99,5)}${L(77,99,81,117,4.5)}</g></svg>`,
+'split-squat':`<svg viewBox="0 0 164 138" fill="none"><rect x="110" y="74" width="48" height="7" rx="3" fill="rgba(255,255,255,0.18)"/><rect x="118" y="81" width="4" height="20" rx="2" fill="rgba(255,255,255,0.1)"/><rect x="150" y="81" width="4" height="20" rx="2" fill="rgba(255,255,255,0.1)"/><g class="ga">${H(57,17,9)}${L(57,26,57,72,5.5)}${L(57,35,42,53,4)}${DB(34,58)}${L(57,35,72,53,4)}${DB(80,58)}${L(57,72,33,104,5)}${L(33,104,29,120,4.5)}${L(57,72,82,91,5)}${L(82,91,138,78,4.5)}</g><g class="gb">${H(57,32,9)}${L(57,41,57,80,5.5)}${L(57,49,43,65,4)}${DB(35,70)}${L(57,49,71,65,4)}${DB(79,70)}${L(57,80,34,104,5)}${L(34,104,29,120,4.5)}${L(57,80,80,97,5)}${L(80,97,138,78,4.5)}</g></svg>`,
+'hip-thrust':`<svg viewBox="0 0 172 110" fill="none">${BN(4,49,50)}${H(17,40,9)}${L(17,36,26,49,4.5)}<g class="pup-s">${L(26,49,88,57,5.5)}${L(88,57,116,76,5)}${L(116,76,142,70,5)}${L(142,70,148,86,4.5)}${DB(88,50)}</g></svg>`,
+'walking-lunge':`<svg viewBox="0 0 126 138" fill="none"><g class="ga">${H(56,17)}${L(56,26,56,73,5.5)}${L(56,35,41,53,4)}${DB(33,58)}${L(56,35,71,53,4)}${DB(79,58)}${LGS()}</g><g class="gb">${H(56,17)}${L(56,26,56,73,5.5)}${L(56,35,41,53,4)}${DB(33,58)}${L(56,35,71,53,4)}${DB(79,58)}${L(56,73,30,101,5)}${L(30,101,24,120,4.5)}${L(56,73,84,102,5)}${L(84,102,92,120,4.5)}</g></svg>`,
+'calf-raise':`<svg viewBox="0 0 112 138" fill="none"><g class="pup-s">${H(56,17)}${L(56,26,56,73,5.5)}${L(56,35,38,53,4)}${DB(30,58)}${L(56,35,74,53,4)}${DB(82,58)}${L(56,73,43,104,5)}${L(56,73,69,104,5)}</g>${L(43,104,40,122,4.5)}${L(69,104,72,122,4.5)}</svg>`,
+};
+
+// ── EXERCISE DATA ────────────────────────────────────────────────
+const EX={
+push:[
+  {id:'bench-press',name:'DB Bench Press',iso:0,mu:'Dada Bawah, Trisep',sets:4,reps:'8-10',rest:90,svg:'bench-press',tip:'Bayangkan meremas DB ke tengah saat naik. Siku 45° dari tubuh.',yt:'https://www.youtube.com/results?search_query=dumbbell+bench+press+form+tutorial',po:['3s eksentrik','Pause 1s bawah','Drop set','Rest-pause']},
+  {id:'incline-press',name:'Incline DB Press',iso:0,mu:'Dada Atas, Bahu Depan',sets:3,reps:'10',rest:90,svg:'incline-press',tip:'Bench 30-45°. Upper chest dominan, bukan bahu.',yt:'https://www.youtube.com/results?search_query=incline+dumbbell+press+form',po:['4s eksentrik','Pause puncak 1s','Unilateral']},
+  {id:'shoulder-press',name:'DB Shoulder Press',iso:0,mu:'Deltoid Anterior, Trisep',sets:3,reps:'10-12',rest:75,svg:'shoulder-press',tip:'Core braced. Jangan arch punggung. Bisa duduk atau berdiri.',yt:'https://www.youtube.com/results?search_query=dumbbell+shoulder+press+form+tutorial',po:['3s eksentrik','Unilateral','Rest-pause']},
+  {id:'lateral-raise',name:'DB Lateral Raise',iso:1,mu:'Deltoid Lateral',sets:3,reps:'12-15',rest:60,svg:'lateral-raise',tip:'Angkat setinggi bahu. Siku sedikit bengkok. Jangan swing.',yt:'https://www.youtube.com/results?search_query=dumbbell+lateral+raise+proper+form',po:['TUT 3s atas','Partial rep','Drop set','21s method']},
+  {id:'chest-fly',name:'DB Chest Fly',iso:1,mu:'Dada (Stretch Focus)',sets:3,reps:'12',rest:60,svg:'chest-fly',tip:'Rasakan stretch penuh. Turun perlahan, naik seperti "memeluk pohon".',yt:'https://www.youtube.com/results?search_query=dumbbell+chest+fly+form+tutorial',po:['4s eksentrik','Pause stretch bawah','Drop set']},
+  {id:'tricep-ext',name:'Overhead Tricep Ext',iso:1,mu:'Trisep Long Head',sets:3,reps:'12',rest:60,svg:'tricep-ext',tip:'Siku tetap di samping kepala. Stretch trisep long head di bawah.',yt:'https://www.youtube.com/results?search_query=dumbbell+overhead+tricep+extension+form',po:['3s eksentrik','Pause 2s bawah','Rest-pause']},
+],
+pull:[
+  {id:'bent-row',name:'DB Bent-Over Row',iso:0,mu:'Punggung Tengah & Atas, Bisep',sets:4,reps:'8-10',rest:90,svg:'bent-row',tip:'Badan 45°. Tarik ke pinggang, "pinch" shoulder blade di puncak.',yt:'https://www.youtube.com/results?search_query=dumbbell+bent+over+row+form+tutorial',po:['3s eksentrik','Squeeze puncak 2s','Drop set','Rest-pause']},
+  {id:'single-row',name:'Single-Arm DB Row',iso:0,mu:'Lat, Rhomboid (Unilateral)',sets:3,reps:'10/sisi',rest:75,svg:'single-row',tip:'Tumpukan lutut di bench. Tarik ke pinggul, bukan ke dada.',yt:'https://www.youtube.com/results?search_query=single+arm+dumbbell+row+form',po:['3s eksentrik','Pause puncak','Extra ROM']},
+  {id:'rdl',name:'DB Romanian Deadlift',iso:0,mu:'Hamstring, Punggung Bawah',sets:3,reps:'10',rest:90,svg:'rdl',tip:'Hip hinge, bukan squat. Beban tetap di depan paha sepanjang gerakan.',yt:'https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift+form+tutorial',po:['4s eksentrik','Pause stretch bawah','Unilateral RDL']},
+  {id:'bicep-curl',name:'DB Bicep Curl',iso:1,mu:'Bisep Brachii',sets:3,reps:'12',rest:60,svg:'bicep-curl',tip:'Siku tetap di sisi tubuh. Supinasi (putar keluar) di puncak.',yt:'https://www.youtube.com/results?search_query=dumbbell+bicep+curl+proper+form',po:['3s eksentrik','Pause puncak 2s','Drop set','21s method']},
+  {id:'hammer-curl',name:'DB Hammer Curl',iso:1,mu:'Brachialis, Brachioradialis',sets:3,reps:'12',rest:60,svg:'hammer-curl',tip:'Grip netral (jempol ke atas). Brachialis untuk lengan lebih tebal.',yt:'https://www.youtube.com/results?search_query=hammer+curl+dumbbell+form+tutorial',po:['3s eksentrik','Cross-body variation','Drop set']},
+  {id:'rear-fly',name:'DB Rear Delt Fly',iso:1,mu:'Deltoid Posterior, Rhomboid',sets:3,reps:'15',rest:60,svg:'rear-fly',tip:'Badan hampir horizontal. Buka ke samping, bukan ke atas.',yt:'https://www.youtube.com/results?search_query=dumbbell+rear+delt+fly+form+tutorial',po:['3s eksentrik','TUT 2s puncak','Drop set','Prone variation']},
+],
+legs:[
+  {id:'goblet-squat',name:'DB Goblet Squat',iso:0,mu:'Quad, Glute, Core',sets:4,reps:'12',rest:90,svg:'goblet-squat',tip:'Pegang DB vertikal di dada. Squat dalam, lutut ke arah jari kaki.',yt:'https://www.youtube.com/results?search_query=dumbbell+goblet+squat+form+tutorial',po:['3s eksentrik','Pause 2s bawah','Drop set','Sumo variation']},
+  {id:'split-squat',name:'Bulgarian Split Squat',iso:0,mu:'Quad, Glute, Hamstring',sets:3,reps:'10/sisi',rest:90,svg:'split-squat',tip:'Kaki belakang di bench. Turunkan lutut hampir ke lantai. Torso tegak.',yt:'https://www.youtube.com/results?search_query=bulgarian+split+squat+dumbbell+form',po:['3s eksentrik','Pause bawah','Heel elevated','Paused rep']},
+  {id:'rdl-legs',name:'DB Romanian Deadlift',iso:0,mu:'Hamstring & Glute',sets:4,reps:'10',rest:90,svg:'rdl',tip:'Eksentrik 3-4 detik untuk maksimalkan hamstring stretch.',yt:'https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift+hamstring+form',po:['4s eksentrik','Pause stretch','Single-leg RDL','TUT focus']},
+  {id:'hip-thrust',name:'DB Hip Thrust',iso:1,mu:'Glute Maximus',sets:3,reps:'15',rest:75,svg:'hip-thrust',tip:'Punggung atas di bench. DB di pinggul. Squeeze glute 2 detik di atas.',yt:'https://www.youtube.com/results?search_query=dumbbell+hip+thrust+form+tutorial',po:['Pause 3s puncak','Single-leg','Drop set','3/1/1 tempo']},
+  {id:'lunge',name:'DB Walking Lunge',iso:1,mu:'Quad, Glute (Unilateral)',sets:3,reps:'12/kaki',rest:60,svg:'walking-lunge',tip:'Langkah lebar ke depan. Lutut hampir ke lantai. Jaga torso tegak.',yt:'https://www.youtube.com/results?search_query=dumbbell+walking+lunge+form+tutorial',po:['3s eksentrik','Reverse lunge','Pause bawah','TUT']},
+  {id:'calf-raise',name:'Standing Calf Raise',iso:1,mu:'Gastrocnemius, Soleus',sets:4,reps:'20',rest:45,svg:'calf-raise',tip:'Jinjit penuh, tahan 2 detik di atas. Turun sampai stretch penuh.',yt:'https://www.youtube.com/results?search_query=standing+calf+raise+form+dumbbell',po:['Pause 2s atas','3s eksentrik','Single-leg','Drop set']},
+],
+};
+
+// ── STORAGE ──────────────────────────────────────────────────────
+const KEY='ppl_v2';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{logs:{},completed:{},settings:{dark:true}}}catch(e){return{logs:{},completed:{},settings:{dark:true}}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+let D=load();
+
+function today(){return new Date().toISOString().slice(0,10)}
+function getLog(date,id){return(D.logs[date]&&D.logs[date][id])||[]}
+function setLog(date,id,sets){if(!D.logs[date])D.logs[date]={};D.logs[date][id]=sets;save(D)}
+function lastSession(id){const dates=Object.keys(D.logs).sort().reverse();for(const d of dates){if(d!==today()&&D.logs[d][id]&&D.logs[d][id].length>0)return{date:d,sets:D.logs[d][id]}}return null}
+function markDone(date,day){D.completed[date]=day;save(D)}
+function isDone(date){return D.completed[date]}
+function getStreak(){let s=0;const d=new Date();for(let i=0;i<60;i++){const k=new Date(d);k.setDate(k.getDate()-i);const ks=k.toISOString().slice(0,10);if(D.completed[ks]&&D.completed[ks]!=='rest')s++;else if(i>0)break;}return s}
+
+// ── THEME ────────────────────────────────────────────────────────
+function applyTheme(){
+  const dark=D.settings.dark!==false;
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.getElementById('themeBtn').textContent=dark?'☀️':'🌙';
+}
+function toggleTheme(){D.settings.dark=D.settings.dark===false;save(D);applyTheme()}
+
+// ── WEEKLY STRIP ─────────────────────────────────────────────────
+function renderWeek(){
+  const days=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const now=new Date();
+  const dow=now.getDay();
+  const mon=new Date(now);mon.setDate(now.getDate()-(dow===0?6:dow-1));
+  let html='',workouts=0;
+  for(let i=0;i<7;i++){
+    const d=new Date(mon);d.setDate(mon.getDate()+i);
+    const k=d.toISOString().slice(0,10);
+    const done=D.completed[k];
+    const isTod=k===today();
+    const icon=done?{push:'💪',pull:'🏋',legs:'🦵',rest:'😴'}[done]||'✓':'';
+    const cls=done?done:(isTod?'today':'');
+    html+=`<div class="wd"><span class="wd-name">${days[i]}</span><div class="wd-dot ${cls}${isTod&&!done?' today':''}">${icon||d.getDate()}</div></div>`;
+    if(done&&done!=='rest')workouts++;
+  }
+  document.getElementById('weekDays').innerHTML=html;
+  const pct=Math.min(100,Math.round(workouts/3*100));
+  document.getElementById('weekFill').style.width=pct+'%';
+  document.getElementById('weekStat').innerHTML=`<span>${workouts}</span>/3 sesi`;
+  document.getElementById('streak').textContent=`🔥 ${getStreak()} hari`;
+}
+
+// ── TIMER ────────────────────────────────────────────────────────
+let timerInt=null,timerSec=0;
+function startTimer(sec){
+  clearInterval(timerInt);timerSec=sec;
+  const wrap=document.getElementById('timerWrap');
+  wrap.classList.add('show');
+  updateTimerDisplay();
+  timerInt=setInterval(()=>{
+    timerSec--;
+    if(timerSec<=0){clearInterval(timerInt);timerSec=0;wrap.classList.remove('show')}
+    else updateTimerDisplay();
+  },1000);
+}
+function updateTimerDisplay(){const m=Math.floor(timerSec/60),s=timerSec%60;document.getElementById('timerDisp').textContent=`${m}:${s.toString().padStart(2,'0')}`}
+function stopTimer(){clearInterval(timerInt);document.getElementById('timerWrap').classList.remove('show')}
+
+// ── CARD RENDERING ────────────────────────────────────────────────
+function calcVol(sets){return sets.reduce((t,s)=>{const w=parseFloat(s.w)||0,r=parseInt(s.r)||0;return t+w*r},0)}
+function setsHtml(ex,day){
+  const date=today();
+  let sets=getLog(date,ex.id);
+  if(sets.length===0){for(let i=0;i<ex.sets;i++)sets.push({w:'10',r:'',done:false,note:''});}
+  const doneCount=sets.filter(s=>s.done).length;
+  const prev=lastSession(ex.id);
+  const vol=calcVol(sets);
+  let rows=sets.map((s,i)=>`
+    <div class="log-row" id="row-${ex.id}-${i}">
+      <span class="set-n">${i+1}</span>
+      <input class="li" type="number" inputmode="decimal" value="${s.w||''}" placeholder="kg" onchange="updateSet('${ex.id}','${day}',${i},'w',this.value)">
+      <input class="li" type="number" inputmode="numeric" value="${s.r||''}" placeholder="reps" onchange="updateSet('${ex.id}','${day}',${i},'r',this.value)">
+      <button class="set-ck${s.done?' done':''}" onclick="toggleSet('${ex.id}','${day}',${i},${ex.rest})">${s.done?'✓':'○'}</button>
+      <input class="li note" type="text" value="${s.note||''}" placeholder="notes..." onchange="updateSet('${ex.id}','${day}',${i},'note',this.value)">
+    </div>`).join('');
+  const prevHtml=prev?`<div class="prev-box"><span class="prev-lbl">Sesi lalu (${prev.date})</span><span class="prev-val">${prev.sets.length} set</span><span class="prev-val">${calcVol(prev.sets)} vol</span><span style="font-size:10.5px;color:var(--mu)">${prev.sets.filter(s=>s.done).length===prev.sets.length?'✅ Semua selesai':''}</span></div>`:'';
+  const volHtml=vol>0?`<div class="vol-line">Volume: <span class="vol-n">${vol} kg·rep</span></div>`:'';
+  return`<div class="ec-right"><span class="sets-done">${doneCount>0?doneCount+'/'+sets.length+' ✓':''}</span><span class="chevron">▾</span></div>`;
+}
+
+function renderCard(ex,day){
+  const date=today();
+  let sets=getLog(date,ex.id);
+  if(sets.length===0){for(let i=0;i<ex.sets;i++)sets.push({w:'10',r:'',done:false,note:''});}
+  const doneCount=sets.filter(s=>s.done).length;
+  const prev=lastSession(ex.id);
+  const vol=calcVol(sets);
+  const rows=sets.map((s,i)=>`
+    <div class="log-row">
+      <span class="set-n">${i+1}</span>
+      <input class="li" type="number" inputmode="decimal" value="${s.w||''}" placeholder="kg" data-exid="${ex.id}" data-day="${day}" data-idx="${i}" data-field="w" onchange="updateSet(this)">
+      <input class="li" type="number" inputmode="numeric" value="${s.r||''}" placeholder="reps" data-exid="${ex.id}" data-day="${day}" data-idx="${i}" data-field="r" onchange="updateSet(this)">
+      <button class="set-ck${s.done?' done':''}" data-exid="${ex.id}" data-day="${day}" data-idx="${i}" data-rest="${ex.rest}" onclick="toggleSet(this)">${s.done?'✓':'○'}</button>
+      <input class="li note" type="text" value="${s.note||''}" placeholder="notes..." data-exid="${ex.id}" data-day="${day}" data-idx="${i}" data-field="note" onchange="updateSet(this)">
+    </div>`).join('');
+  const prevHtml=prev?`<div class="prev-box"><span class="prev-lbl">Sesi lalu</span><span class="prev-val">${prev.date.slice(5)}</span><span class="prev-val">${prev.sets.length} set</span><span class="prev-val">${calcVol(prev.sets)} vol</span></div>`:'';
+  const volHtml=vol>0?`<div class="vol-line">Volume hari ini: <span class="vol-n">${vol} kg·rep</span></div>`:'';
+  const poChips=ex.po.map((p,i)=>`<span class="po-chip${i===0?' hl':''}">${p}</span>`).join('');
+  return`<div class="ec" id="ec-${ex.id}">
+  <div class="ec-hd" onclick="toggleCard('${ex.id}')">
+    <div class="ec-fig">${SV[ex.svg]||''}</div>
+    <div class="ec-info">
+      <div class="ec-nr"><span class="ec-name">${ex.name}</span>${ex.iso?'<span class="iso-tag">ISO</span>':''}</div>
+      <div class="ec-mu">${ex.mu}</div>
+      <div class="ec-bot">
+        <span class="ec-sr ${day}">${ex.sets}×${ex.reps}</span>
+        <span class="ec-rs">Rest ${ex.rest}s</span>
+      </div>
+    </div>
+    <div class="ec-right">
+      ${doneCount>0?`<span class="sets-done">${doneCount}/${sets.length} ✓</span>`:''}
+      <span class="chevron">▾</span>
+    </div>
+  </div>
+  <div class="ec-body">
+    <div class="po-row">${poChips}</div>
+    <div class="ex-links">
+      <a class="yt-btn" href="${ex.yt}" target="_blank" rel="noopener">▶ Tutorial</a>
+      <span class="form-tip">"${ex.tip}"</span>
+    </div>
+    <div class="log-wrap">
+      <div class="log-hdr">
+        <span class="log-col">Set</span>
+        <span class="log-col">Beban</span>
+        <span class="log-col">Reps</span>
+        <span class="log-col">✓</span>
+        <span class="log-col" style="text-align:left">Notes</span>
+      </div>
+      ${rows}
+      <div class="log-acts">
+        <button class="la-btn" onclick="addSet('${ex.id}','${day}')">+ Set</button>
+        <button class="la-btn" onclick="removeSet('${ex.id}','${day}')">− Set</button>
+        <button class="la-btn primary" onclick="startTimer(${ex.rest})" style="border-color:var(--bd2);color:var(--tx)">⏱ ${ex.rest}s</button>
+      </div>
+      ${prevHtml}${volHtml}
+    </div>
+  </div>
+</div>`;
+}
+
+function toggleCard(id){
+  const el=document.getElementById('ec-'+id);
+  el.classList.toggle('exp');
+}
+
+function updateSet(inp){
+  const{exid,day,idx,field}=inp.dataset;
+  const date=today();
+  let sets=getLog(date,exid);
+  const ex=[...EX.push,...EX.pull,...EX.legs].find(e=>e.id===exid);
+  if(!ex)return;
+  if(sets.length===0){for(let i=0;i<ex.sets;i++)sets.push({w:'10',r:'',done:false,note:''});}
+  if(sets[parseInt(idx)])sets[parseInt(idx)][field]=inp.value;
+  setLog(date,exid,sets);
+  refreshCard(exid,day);
+}
+
+function toggleSet(btn){
+  const{exid,day,idx,rest}=btn.dataset;
+  const date=today();
+  let sets=getLog(date,exid);
+  const ex=[...EX.push,...EX.pull,...EX.legs].find(e=>e.id===exid);
+  if(!ex)return;
+  if(sets.length===0){for(let i=0;i<ex.sets;i++)sets.push({w:'10',r:'',done:false,note:''});}
+  const i=parseInt(idx);
+  if(sets[i])sets[i].done=!sets[i].done;
+  setLog(date,exid,sets);
+  if(sets[i]&&sets[i].done)startTimer(parseInt(rest));
+  refreshCard(exid,day);
+}
+
+function addSet(id,day){
+  const date=today();
+  let sets=getLog(date,id);
+  const ex=[...EX.push,...EX.pull,...EX.legs].find(e=>e.id===id);
+  if(!ex)return;
+  if(sets.length===0){for(let i=0;i<ex.sets;i++)sets.push({w:'10',r:'',done:false,note:''});}
+  const last=sets[sets.length-1]||{w:'10',r:'',done:false,note:''};
+  sets.push({w:last.w,r:'',done:false,note:''});
+  setLog(date,id,sets);refreshCard(id,day);
+}
+
+function removeSet(id,day){
+  const date=today();
+  let sets=getLog(date,id);
+  if(sets.length>1){sets.pop();setLog(date,id,sets);refreshCard(id,day);}
+}
+
+function refreshCard(id,day){
+  const el=document.getElementById('ec-'+id);
+  if(!el)return;
+  const wasExp=el.classList.contains('exp');
+  const ex=[...EX.push,...EX.pull,...EX.legs].find(e=>e.id===id);
+  if(!ex)return;
+  const tmp=document.createElement('div');
+  tmp.innerHTML=renderCard(ex,day);
+  const newEl=tmp.firstElementChild;
+  if(wasExp)newEl.classList.add('exp');
+  el.replaceWith(newEl);
+}
+
+// ── PANEL RENDERING ──────────────────────────────────────────────
+function renderDayPanel(day){
+  const info={push:{t:'Push Day',s:'Dada · Bahu · Trisep'},pull:{t:'Pull Day',s:'Punggung · Bisep · Rear Delt'},legs:{t:'Legs Day',s:'Paha · Glute · Betis'}};
+  const exs=EX[day];
+  const date=today();
+  const done=isDone(date)===day;
+  const compound=exs.filter(e=>!e.iso),iso=exs.filter(e=>e.iso);
+  return`<div class="panel-hd">
+    <div class="panel-t ${day}">${info[day].t}</div>
+    <div class="panel-s">${info[day].s}</div>
+  </div>
+  <button class="done-btn${done?' done':''}" onclick="completeDay('${day}')">
+    ${done?'✅ Selesai! Kerja bagus!':'☑ Tandai Sesi Selesai'}
+  </button>
+  <div class="sec-l">Compound</div>
+  ${compound.map(e=>renderCard(e,day)).join('')}
+  <div class="sec-l">Isolation</div>
+  ${iso.map(e=>renderCard(e,day)).join('')}`;
+}
+
+function renderRestPanel(){
+  return`<div class="rest-c">
+    <span class="rest-ico">🛌</span>
+    <div class="rest-t">Rest Day</div>
+    <p class="rest-d">Otot tumbuh saat istirahat, bukan saat latihan. Tidur, makan, recover.</p>
+  </div>
+  <div class="rest-list">
+    <div class="rl-row"><span>💤</span><span>Tidur 7–8 jam. Growth hormone dilepas saat deep sleep.</span></div>
+    <div class="rl-row"><span>🥩</span><span>Protein 1.6–2g per kg berat badan per hari.</span></div>
+    <div class="rl-row"><span>🚶</span><span>Jalan santai atau stretching 15–20 menit — active recovery.</span></div>
+    <div class="rl-row"><span>💧</span><span>Hidrasi cukup. Performa otot turun signifikan saat dehidrasi.</span></div>
+    <div class="rl-row"><span>🧘</span><span>Foam rolling otot yang sore membantu recovery lebih cepat.</span></div>
+  </div>`;
+}
+
+function renderHistPanel(){
+  const dates=Object.keys(D.completed).sort().reverse().slice(0,20);
+  if(!dates.length)return`<div class="empty-hist">📋 Belum ada riwayat latihan.<br>Mulai latihan pertamamu hari ini!</div>`;
+  const dayNames={push:'Push Day',pull:'Pull Day',legs:'Legs Day',rest:'Rest Day'};
+  return dates.map(d=>{
+    const day=D.completed[d];
+    const logs=D.logs[d]||{};
+    const exList=Object.keys(logs).filter(id=>logs[id].length>0);
+    const volTotal=exList.reduce((t,id)=>t+calcVol(logs[id]),0);
+    return`<div class="hist-card">
+      <div class="hist-date">${d}</div>
+      <div class="hist-day ${day!=='rest'?day:''}">${dayNames[day]||day}</div>
+      ${day!=='rest'?`<div class="hist-exs">${exList.length} latihan · Volume total ${volTotal} kg·rep</div>`:'<div class="hist-exs">Active recovery day</div>'}
+    </div>`;
+  }).join('');
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────
+let currentDay='push';
+function switchDay(day){
+  currentDay=day;
+  document.querySelectorAll('.t-btn').forEach(b=>b.classList.toggle('active',b.dataset.d===day));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('active',b.dataset.n===day));
+  const panelsEl=document.getElementById('panels');
+  panelsEl.innerHTML='';
+  const div=document.createElement('div');
+  div.className='panel on';
+  div.id='panel-'+day;
+  if(day==='rest')div.innerHTML=renderRestPanel();
+  else if(day==='hist')div.innerHTML=renderHistPanel();
+  else div.innerHTML=renderDayPanel(day);
+  panelsEl.appendChild(div);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── COMPLETE DAY ──────────────────────────────────────────────────
+function completeDay(day){
+  const date=today();
+  if(isDone(date)===day){markDone(date,null);delete D.completed[date];save(D);}
+  else{
+    markDone(date,day);
+    if(day!=='rest'){
+      document.getElementById('celIco').textContent={push:'💪',pull:'🏋️',legs:'🦵'}[day];
+      document.getElementById('celT').textContent={push:'Push Done!',pull:'Pull Done!',legs:'Legs Done!'}[day];
+      document.getElementById('celS').textContent=`Streak: ${getStreak()} hari 🔥`;
+      document.getElementById('cel').classList.add('show');
+    }
+  }
+  renderWeek();
+  switchDay(day);
+}
+function closeCel(){document.getElementById('cel').classList.remove('show')}
+
+// ── INIT ──────────────────────────────────────────────────────────
+applyTheme();
+renderWeek();
+switchDay('push');
+</script>
+</body>
+</html>
+HTMLEOF
+echo "File created: $(wc -l < /home/claude/index.html) lines"
